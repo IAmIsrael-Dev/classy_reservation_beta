@@ -1,270 +1,324 @@
-import 'package:classy_reservation_beta/data/models/restaurant_model.dart';
+import 'dart:math' as math;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/error/failures.dart';
+import '../../../core/usecase/usecase.dart';
+import '../../../presentation/providers/data_mode_provider.dart';
+import '../../models/restaurant_model.dart';
+import '../local/mock_data_service.dart';
 
-class RestaurantService {
-  // Sample restaurant data matching the React app structure
-  static final List<Restaurant> _sampleRestaurants = [
-    Restaurant(
-      id: '1',
-      name: 'The Garden Bistro',
-      cuisine: 'Contemporary',
-      description:
-          'A sophisticated dining experience featuring fresh, locally-sourced ingredients and innovative seasonal menus in an elegant garden setting.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop',
-      rating: 4.8,
-      reviewCount: 342,
-      distance: '0.3 miles',
-      priceRange: '\$\$\$',
-      isOpen: true,
-      isTrending: true,
-      hasDeals: false,
-      waitTime: '25-30 min',
-      address: '123 Garden Street, Downtown',
-      phone: '+1 (555) 123-4567',
-      photos: [
-        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop',
-        'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=300&fit=crop',
-      ],
-      amenities: ['WiFi', 'Valet Parking', 'Outdoor Seating'],
-      specialOffers: [],
-    ),
-    Restaurant(
-      id: '2',
-      name: 'Mama Mia\'s Pizzeria',
-      cuisine: 'Italian',
-      description:
-          'Authentic wood-fired pizzas and traditional Italian fare in a cozy, family-friendly atmosphere with recipes passed down through generations.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&h=300&fit=crop',
-      rating: 4.6,
-      reviewCount: 189,
-      distance: '0.8 miles',
-      priceRange: '\$\$',
-      isOpen: true,
-      isTrending: false,
-      hasDeals: true,
-      waitTime: '15-20 min',
-      address: '456 Little Italy Ave',
-      phone: '+1 (555) 234-5678',
-      amenities: ['WiFi', 'Takeout', 'Delivery'],
-      specialOffers: ['20% off family meals', 'Free dessert with entree'],
-    ),
-    Restaurant(
-      id: '3',
-      name: 'Ocean\'s Edge Seafood',
-      cuisine: 'Seafood',
-      description:
-          'Fresh catches of the day prepared with coastal-inspired techniques, offering stunning waterfront views and an extensive wine selection.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&h=300&fit=crop',
-      rating: 4.7,
-      reviewCount: 267,
-      distance: '1.2 miles',
-      priceRange: '\$\$\$\$',
-      isOpen: true,
-      isTrending: false,
-      hasDeals: false,
-      waitTime: '35-40 min',
-      address: '789 Waterfront Blvd',
-      phone: '+1 (555) 345-6789',
-      amenities: ['WiFi', 'Waterfront View', 'Bar'],
-    ),
-    Restaurant(
-      id: '4',
-      name: 'Sakura Sushi',
-      cuisine: 'Japanese',
-      description:
-          'Traditional and modern sushi creations crafted by master chefs using the finest ingredients, served in a serene Japanese-inspired setting.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=300&fit=crop',
-      rating: 4.9,
-      reviewCount: 423,
-      distance: '0.5 miles',
-      priceRange: '\$\$\$',
-      isOpen: true,
-      isTrending: true,
-      hasDeals: false,
-      waitTime: '20-25 min',
-      address: '321 Zen Garden Way',
-      phone: '+1 (555) 456-7890',
-      amenities: ['WiFi', 'Sushi Bar', 'Private Rooms'],
-    ),
-    Restaurant(
-      id: '5',
-      name: 'The Steakhouse Prime',
-      cuisine: 'Steakhouse',
-      description:
-          'Prime cuts of beef aged to perfection and grilled to your specifications, complemented by classic sides and an award-winning wine cellar.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=300&fit=crop',
-      rating: 4.5,
-      reviewCount: 156,
-      distance: '1.5 miles',
-      priceRange: '\$\$\$\$',
-      isOpen: false,
-      isTrending: false,
-      hasDeals: false,
-      waitTime: '45-50 min',
-      address: '654 Prime Street',
-      phone: '+1 (555) 567-8901',
-      amenities: ['Valet Parking', 'Wine Cellar', 'Private Dining'],
-    ),
-    Restaurant(
-      id: '6',
-      name: 'Green Leaf Cafe',
-      cuisine: 'Vegetarian',
-      description:
-          'Plant-based cuisine that doesn\'t compromise on flavor, featuring organic ingredients and innovative vegan alternatives in a bright, modern space.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop',
-      rating: 4.4,
-      reviewCount: 94,
-      distance: '0.7 miles',
-      priceRange: '\$\$',
-      isOpen: true,
-      isTrending: false,
-      hasDeals: true,
-      waitTime: '10-15 min',
-      address: '987 Health Street',
-      phone: '+1 (555) 678-9012',
-      amenities: ['WiFi', 'Outdoor Seating', 'Organic'],
-      specialOffers: ['Lunch combo deal'],
-    ),
-    Restaurant(
-      id: '7',
-      name: 'Bangkok Street Food',
-      cuisine: 'Thai',
-      description:
-          'Authentic Thai street food and traditional dishes bursting with bold flavors and fresh herbs, served in a vibrant, casual atmosphere.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1552566618-dcd1d4ad9f93?w=400&h=300&fit=crop',
-      rating: 4.6,
-      reviewCount: 201,
-      distance: '1.0 miles',
-      priceRange: '\$\$',
-      isOpen: true,
-      isTrending: false,
-      hasDeals: false,
-      waitTime: '20-25 min',
-      address: '159 Spice Avenue',
-      phone: '+1 (555) 789-0123',
-      amenities: ['WiFi', 'Spicy Options', 'Takeout'],
-    ),
-    Restaurant(
-      id: '8',
-      name: 'Le Petit Bistro',
-      cuisine: 'French',
-      description:
-          'Classic French cuisine with a contemporary twist, featuring seasonal ingredients and time-honored techniques in an intimate bistro setting.',
-      imageUrl:
-          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=300&fit=crop',
-      rating: 4.7,
-      reviewCount: 178,
-      distance: '0.6 miles',
-      priceRange: '\$\$\$',
-      isOpen: true,
-      isTrending: false,
-      hasDeals: false,
-      waitTime: '30-35 min',
-      address: '753 French Quarter',
-      phone: '+1 (555) 890-1234',
-      amenities: ['WiFi', 'Wine Pairing', 'Romantic'],
-    ),
-  ];
+abstract class RestaurantService {
+  Future<Result<List<RestaurantModel>>> getRestaurants({
+    int? limit,
+    String? lastDocumentId,
+  });
 
-  Future<List<Restaurant>> getRestaurants() async {
-    // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 500));
-    return List.from(_sampleRestaurants);
-  }
+  Future<Result<List<RestaurantModel>>> getTrendingRestaurants({int? limit});
 
-  Future<Restaurant?> getRestaurantById(String id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
+  Future<Result<List<RestaurantModel>>> searchRestaurants({
+    required String query,
+    String? cuisine,
+    String? priceRange,
+    double? latitude,
+    double? longitude,
+    double? radiusKm,
+    int? limit,
+  });
+
+  Future<Result<RestaurantModel>> getRestaurantById({
+    required String restaurantId,
+  });
+}
+
+class RestaurantServiceImpl implements RestaurantService {
+  final FirebaseFirestore _firestore;
+  final Ref _ref;
+
+  RestaurantServiceImpl({required Ref ref, FirebaseFirestore? firestore})
+    : _ref = ref,
+      _firestore = firestore ?? FirebaseFirestore.instance;
+
+  bool get _useMockData => _ref.read(dataModeProvider) == DataMode.mock;
+
+  @override
+  Future<Result<List<RestaurantModel>>> getRestaurants({
+    int? limit,
+    String? lastDocumentId,
+  }) async {
     try {
-      return _sampleRestaurants.firstWhere((restaurant) => restaurant.id == id);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  Future<List<Restaurant>> searchRestaurants(String query) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-
-    if (query.isEmpty) return _sampleRestaurants;
-
-    final lowerQuery = query.toLowerCase();
-    return _sampleRestaurants.where((restaurant) {
-      return restaurant.name.toLowerCase().contains(lowerQuery) ||
-          restaurant.cuisine.toLowerCase().contains(lowerQuery) ||
-          restaurant.description.toLowerCase().contains(lowerQuery);
-    }).toList();
-  }
-
-  Future<List<Restaurant>> getRestaurantsByFilter(String filter) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-
-    switch (filter.toLowerCase()) {
-      case 'near me':
-        return _sampleRestaurants..sort(
-          (a, b) => double.parse(
-            a.distance.split(' ').first,
-          ).compareTo(double.parse(b.distance.split(' ').first)),
-        );
-      case 'open now':
-        return _sampleRestaurants.where((r) => r.isOpen).toList();
-      case 'top rated':
-        return _sampleRestaurants.where((r) => r.rating >= 4.5).toList();
-      case 'deals':
-        return _sampleRestaurants.where((r) => r.hasDeals).toList();
-      default:
-        return _sampleRestaurants;
-    }
-  }
-
-  Future<List<Restaurant>> getFavoriteRestaurants(
-    List<String> favoriteIds,
-  ) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return _sampleRestaurants
-        .where((restaurant) => favoriteIds.contains(restaurant.id))
-        .toList();
-  }
-
-  Future<bool> toggleFavorite(String restaurantId) async {
-    await Future.delayed(const Duration(milliseconds: 200));
-    // This would typically update the server and return the new favorite status
-    return true;
-  }
-
-  Future<List<String>> getTimeSlots(String restaurantId, DateTime date) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-
-    // Generate sample time slots based on current time
-    final now = DateTime.now();
-    final slots = <String>[];
-
-    // Start from next 30-minute increment
-    var startHour = now.hour;
-    var startMinute = now.minute < 30 ? 30 : 0;
-    if (startMinute == 0) startHour++;
-
-    // Generate 4-5 time slots
-    for (int i = 0; i < 5 && startHour < 23; i++) {
-      final hour12 = startHour > 12 ? startHour - 12 : startHour;
-      final period = startHour >= 12 ? 'PM' : 'AM';
-      final displayHour = hour12 == 0 ? 12 : hour12;
-      final timeString =
-          '$displayHour:${startMinute.toString().padLeft(2, '0')} $period';
-
-      slots.add(timeString);
-
-      startMinute += 30;
-      if (startMinute >= 60) {
-        startMinute = 0;
-        startHour++;
+      // If in mock mode, return mock data immediately
+      if (_useMockData) {
+        final mockRestaurants = MockDataService.getMockRestaurants();
+        List<RestaurantModel> restaurants = mockRestaurants
+            .cast<RestaurantModel>();
+        if (limit != null && restaurants.length > limit) {
+          restaurants = restaurants.take(limit).toList();
+        }
+        return (data: restaurants, error: null);
       }
-    }
 
-    return slots;
+      // Firebase mode - fetch from Firestore
+      Query query = _firestore
+          .collection('restaurants')
+          .orderBy('createdAt', descending: true);
+
+      if (limit != null) {
+        query = query.limit(limit);
+      }
+
+      if (lastDocumentId != null) {
+        final lastDoc = await _firestore
+            .collection('restaurants')
+            .doc(lastDocumentId)
+            .get();
+        if (lastDoc.exists) {
+          query = query.startAfterDocument(lastDoc);
+        }
+      }
+
+      final querySnapshot = await query.get();
+      List<RestaurantModel> restaurants = querySnapshot.docs
+          .map(
+            (doc) => RestaurantModel.fromFirestore(
+              doc.data() as Map<String, dynamic>,
+              doc.id,
+            ),
+          )
+          .toList();
+
+      return (data: restaurants, error: null);
+    } catch (e) {
+      return (
+        data: null,
+        error: ServerFailure('Failed to get restaurants: ${e.toString()}'),
+      );
+    }
+  }
+
+  @override
+  Future<Result<List<RestaurantModel>>> getTrendingRestaurants({
+    int? limit,
+  }) async {
+    try {
+      // If in mock mode, return mock trending data immediately
+      if (_useMockData) {
+        final mockRestaurants = MockDataService.getMockRestaurants()
+            .where((restaurant) => restaurant.isTrending)
+            .cast<RestaurantModel>()
+            .toList();
+        List<RestaurantModel> restaurants = mockRestaurants;
+        if (limit != null && restaurants.length > limit) {
+          restaurants = restaurants.take(limit).toList();
+        }
+        return (data: restaurants, error: null);
+      }
+
+      // Firebase mode - fetch from Firestore
+      Query query = _firestore
+          .collection('restaurants')
+          .where('isTrending', isEqualTo: true)
+          .orderBy('rating', descending: true);
+
+      if (limit != null) {
+        query = query.limit(limit);
+      }
+
+      final querySnapshot = await query.get();
+      List<RestaurantModel> restaurants = querySnapshot.docs
+          .map(
+            (doc) => RestaurantModel.fromFirestore(
+              doc.data() as Map<String, dynamic>,
+              doc.id,
+            ),
+          )
+          .toList();
+
+      // In Firebase mode, return the results from Firebase (even if empty)
+      return (data: restaurants, error: null);
+    } catch (e) {
+      return (
+        data: null,
+        error: ServerFailure(
+          'Failed to get trending restaurants: ${e.toString()}',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<List<RestaurantModel>>> searchRestaurants({
+    required String query,
+    String? cuisine,
+    String? priceRange,
+    double? latitude,
+    double? longitude,
+    double? radiusKm,
+    int? limit,
+  }) async {
+    try {
+      // If in mock mode, search mock data immediately
+      if (_useMockData) {
+        final mockRestaurants = MockDataService.getMockRestaurants();
+        List<RestaurantModel> restaurants = mockRestaurants
+            .where((restaurant) {
+              final matchesQuery =
+                  query.isEmpty ||
+                  restaurant.name.toLowerCase().contains(query.toLowerCase()) ||
+                  restaurant.cuisine.toLowerCase().contains(
+                    query.toLowerCase(),
+                  ) ||
+                  restaurant.description.toLowerCase().contains(
+                    query.toLowerCase(),
+                  );
+
+              final matchesCuisine =
+                  cuisine == null ||
+                  cuisine.isEmpty ||
+                  restaurant.cuisine.toLowerCase().contains(
+                    cuisine.toLowerCase(),
+                  );
+
+              final matchesPriceRange =
+                  priceRange == null ||
+                  priceRange.isEmpty ||
+                  restaurant.priceRange.contains(priceRange);
+
+              return matchesQuery && matchesCuisine && matchesPriceRange;
+            })
+            .cast<RestaurantModel>()
+            .toList();
+
+        if (limit != null && restaurants.length > limit) {
+          restaurants = restaurants.take(limit).toList();
+        }
+        return (data: restaurants, error: null);
+      }
+
+      // Firebase mode - search Firestore
+      Query firestoreQuery = _firestore.collection('restaurants');
+
+      // Text search (simplified - in production, use Algolia or similar)
+      if (query.isNotEmpty) {
+        // This is a basic implementation. For better search, consider using:
+        // - Algolia Search
+        // - ElasticSearch
+        // - Firebase's new full-text search features
+        firestoreQuery = firestoreQuery
+            .where('name', isGreaterThanOrEqualTo: query)
+            .where('name', isLessThanOrEqualTo: query + '\uf8ff');
+      }
+
+      if (cuisine != null && cuisine.isNotEmpty) {
+        firestoreQuery = firestoreQuery.where('cuisine', isEqualTo: cuisine);
+      }
+
+      if (priceRange != null && priceRange.isNotEmpty) {
+        firestoreQuery = firestoreQuery.where(
+          'priceRange',
+          isEqualTo: priceRange,
+        );
+      }
+
+      if (limit != null) {
+        firestoreQuery = firestoreQuery.limit(limit);
+      }
+
+      final querySnapshot = await firestoreQuery.get();
+      List<RestaurantModel> restaurants = querySnapshot.docs
+          .map(
+            (doc) => RestaurantModel.fromFirestore(
+              doc.data() as Map<String, dynamic>,
+              doc.id,
+            ),
+          )
+          .toList();
+
+      // Apply distance filter if coordinates are provided
+      if (latitude != null && longitude != null && radiusKm != null) {
+        restaurants = restaurants.where((restaurant) {
+          final distance = _calculateDistance(
+            latitude,
+            longitude,
+            restaurant.latitude,
+            restaurant.longitude,
+          );
+          return distance <= radiusKm;
+        }).toList();
+      }
+
+      // In Firebase mode, return the results from Firebase (even if empty)
+      return (data: restaurants, error: null);
+    } catch (e) {
+      return (
+        data: null,
+        error: ServerFailure('Failed to search restaurants: ${e.toString()}'),
+      );
+    }
+  }
+
+  @override
+  Future<Result<RestaurantModel>> getRestaurantById({
+    required String restaurantId,
+  }) async {
+    try {
+      // If in mock mode, get restaurant from mock data
+      if (_useMockData) {
+        final mockRestaurants = MockDataService.getMockRestaurants();
+        final restaurant = mockRestaurants.cast<RestaurantModel>().firstWhere(
+          (r) => r.id == restaurantId,
+          orElse: () => throw Exception('Restaurant not found'),
+        );
+        return (data: restaurant, error: null);
+      }
+
+      // Firebase mode - fetch from Firestore
+      final doc = await _firestore
+          .collection('restaurants')
+          .doc(restaurantId)
+          .get();
+
+      if (!doc.exists) {
+        return (data: null, error: const ServerFailure('Restaurant not found'));
+      }
+
+      final restaurant = RestaurantModel.fromFirestore(doc.data()!, doc.id);
+      return (data: restaurant, error: null);
+    } catch (e) {
+      return (
+        data: null,
+        error: ServerFailure('Failed to get restaurant: ${e.toString()}'),
+      );
+    }
+  }
+
+  // Helper method to calculate distance between two points
+  double _calculateDistance(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    // Simplified distance calculation using Haversine formula
+    // In a real app, you might want to use a more robust library
+    const double earthRadius = 6371; // Earth's radius in kilometers
+
+    final double dLat = _degreesToRadians(lat2 - lat1);
+    final double dLon = _degreesToRadians(lon2 - lon1);
+
+    final double a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(_degreesToRadians(lat1)) *
+            math.cos(_degreesToRadians(lat2)) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
+
+    final double c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    final double distance = earthRadius * c;
+
+    return distance;
+  }
+
+  double _degreesToRadians(double degrees) {
+    return degrees * (math.pi / 180);
   }
 }

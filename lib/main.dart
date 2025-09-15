@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:classy_reservation_beta/presentation/screens/auth/splash_screen.dart';
-import 'package:classy_reservation_beta/presentation/theme/app_theme.dart';
+import 'package:classy_reservation_beta/core/theme/app_theme.dart';
+import 'firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 // import 'package:classy_reservation_beta/data/dataSources/remote/auth_service.dart';
 // import 'package:classy_reservation_beta/data/dataSources/remote/restaurant_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Set system UI overlay style for dark theme
   SystemChrome.setSystemUIOverlayStyle(
@@ -18,7 +24,7 @@ void main() {
     ),
   );
 
-  runApp(const ClassyReservationsApp());
+  runApp(const ProviderScope(child: ClassyReservationsApp()));
 }
 
 class ClassyReservationsApp extends StatelessWidget {

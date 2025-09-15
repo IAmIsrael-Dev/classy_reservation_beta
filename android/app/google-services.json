@@ -1,0 +1,87 @@
+{
+  "project_info": {
+    "project_number": "945225510979",
+    "firebase_url": "https://demoapp1-65f54-default-rtdb.firebaseio.com",
+    "project_id": "demoapp1-65f54",
+    "storage_bucket": "demoapp1-65f54.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945225510979:android:830a4ecb43ff6c1aa1a4f6",
+        "android_client_info": {
+          "package_name": "com.IAmIarael.classy_reservation_beta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6RK6pEukj-xzp11SmWgWR2Tx7Ri7imVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945225510979:android:c43312029ca42014a1a4f6",
+        "android_client_info": {
+          "package_name": "com.company.classy_reservation_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6RK6pEukj-xzp11SmWgWR2Tx7Ri7imVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945225510979:android:94bbe5b5eef17fb5a1a4f6",
+        "android_client_info": {
+          "package_name": "com.mycompany.Hearts"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6RK6pEukj-xzp11SmWgWR2Tx7Ri7imVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945225510979:android:c841de944af12be5a1a4f6",
+        "android_client_info": {
+          "package_name": "com.mycompany.priority"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6RK6pEukj-xzp11SmWgWR2Tx7Ri7imVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

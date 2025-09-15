@@ -1,145 +1,215 @@
-class Restaurant {
-  final String id;
-  final String name;
-  final String cuisine;
-  final String description;
-  final String imageUrl;
-  final double rating;
-  final int reviewCount;
-  final String distance;
-  final String priceRange;
-  final bool isOpen;
-  final bool isTrending;
-  bool isFavorite;
-  final bool hasDeals;
-  final String waitTime;
-  final String address;
-  final String phone;
-  final List<String> photos;
-  final Map<String, dynamic>? openingHours;
-  final List<String>? amenities;
-  final List<String>? specialOffers;
+import '../../domain/entities/restaurant.dart';
 
-  Restaurant({
-    required this.id,
-    required this.name,
-    required this.cuisine,
-    required this.description,
-    required this.imageUrl,
-    required this.rating,
-    required this.reviewCount,
-    required this.distance,
-    required this.priceRange,
-    required this.isOpen,
-    this.isTrending = false,
-    this.isFavorite = false,
-    this.hasDeals = false,
-    required this.waitTime,
-    required this.address,
-    required this.phone,
-    this.photos = const [],
-    this.openingHours,
-    this.amenities,
-    this.specialOffers,
+class RestaurantModel extends Restaurant {
+  const RestaurantModel({
+    required super.id,
+    required super.name,
+    required super.description,
+    required super.cuisine,
+    required super.imageUrls,
+    required super.rating,
+    required super.reviewCount,
+    required super.priceRange,
+    required super.address,
+    required super.phone,
+    required super.email,
+    super.website,
+    required super.latitude,
+    required super.longitude,
+    super.distance,
+    required super.waitTime,
+    required super.isOpen,
+    required super.isFavorite,
+    required super.hasDeals,
+    required super.isTrending,
+    required super.isNew,
+    required super.amenities,
+    required super.hours,
+    required super.specialOffers,
+    required super.menuHighlights,
+    required super.createdAt,
+    super.updatedAt,
   });
 
-  factory Restaurant.fromJson(Map<String, dynamic> json) {
-    return Restaurant(
-      id: json['id'].toString(),
-      name: json['name'],
-      cuisine: json['cuisine'],
-      description: json['description'],
-      imageUrl: json['imageUrl'] ?? json['image'],
-      rating: (json['rating'] ?? 0).toDouble(),
-      reviewCount: json['reviewCount'] ?? json['reviews'] ?? 0,
-      distance: json['distance'],
-      priceRange: json['priceRange'],
-      isOpen: json['isOpen'] ?? true,
-      isTrending: json['isTrending'] ?? json['trending'] ?? false,
-      isFavorite: json['isFavorite'] ?? false,
-      hasDeals: json['hasDeals'] ?? json['specialOffers'] != null,
-      waitTime: json['waitTime'] ?? json['avgWaitTime'] ?? '15-20 min',
-      address: json['address'] ?? '',
-      phone: json['phone'] ?? '',
-      photos: List<String>.from(json['photos'] ?? []),
-      openingHours: json['openingHours'],
-      amenities: json['amenities'] != null
-          ? List<String>.from(json['amenities'])
-          : null,
-      specialOffers: json['specialOffers'] != null
-          ? List<String>.from(json['specialOffers'])
-          : null,
+  factory RestaurantModel.fromFirestore(Map<String, dynamic> data, String id) {
+    return RestaurantModel(
+      id: id,
+      name: data['name'] ?? '',
+      description: data['description'] ?? '',
+      cuisine: data['cuisine'] ?? '',
+      imageUrls: List<String>.from(data['imageUrls'] ?? []),
+      rating: _parseDouble(data['rating'], 0.0),
+      reviewCount: data['reviewCount'] ?? 0,
+      priceRange: data['priceRange'] ?? '\$\$',
+      address: data['address'] ?? '',
+      phone: data['phone'] ?? '',
+      email: data['email'] ?? '',
+      website: data['website'],
+      latitude: _parseDouble(data['latitude'], 0.0),
+      longitude: _parseDouble(data['longitude'], 0.0),
+      distance: _parseDoubleNullable(data['distance']),
+      waitTime: data['waitTime'] ?? '15-25 minutes',
+      isOpen: data['isOpen'] ?? true,
+      isFavorite: data['isFavorite'] ?? false,
+      hasDeals: data['hasDeals'] ?? false,
+      isTrending: data['isTrending'] ?? false,
+      isNew: data['isNew'] ?? false,
+      amenities: List<String>.from(data['amenities'] ?? []),
+      hours: Map<String, String>.from(data['hours'] ?? {}),
+      specialOffers: List<String>.from(data['specialOffers'] ?? []),
+      menuHighlights: MenuHighlightsModel.fromMap(data['menuHighlights'] ?? {}),
+      createdAt: _parseDateTime(data['createdAt']),
+      updatedAt: _parseDateTime(data['updatedAt']),
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toFirestore() {
     return {
-      'id': id,
       'name': name,
-      'cuisine': cuisine,
       'description': description,
-      'imageUrl': imageUrl,
+      'cuisine': cuisine,
+      'imageUrls': imageUrls,
       'rating': rating,
       'reviewCount': reviewCount,
-      'distance': distance,
       'priceRange': priceRange,
-      'isOpen': isOpen,
-      'isTrending': isTrending,
-      'isFavorite': isFavorite,
-      'hasDeals': hasDeals,
-      'waitTime': waitTime,
       'address': address,
       'phone': phone,
-      'photos': photos,
-      'openingHours': openingHours,
+      'email': email,
+      'website': website,
+      'latitude': latitude,
+      'longitude': longitude,
+      'distance': distance,
+      'waitTime': waitTime,
+      'isOpen': isOpen,
+      'isFavorite': isFavorite,
+      'hasDeals': hasDeals,
+      'isTrending': isTrending,
+      'isNew': isNew,
       'amenities': amenities,
+      'hours': hours,
       'specialOffers': specialOffers,
+      'menuHighlights': (menuHighlights as MenuHighlightsModel).toMap(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
     };
   }
 
-  Restaurant copyWith({
+  @override
+  RestaurantModel copyWith({
     String? id,
     String? name,
-    String? cuisine,
     String? description,
-    String? imageUrl,
+    String? cuisine,
+    List<String>? imageUrls,
     double? rating,
     int? reviewCount,
-    String? distance,
     String? priceRange,
-    bool? isOpen,
-    bool? isTrending,
-    bool? isFavorite,
-    bool? hasDeals,
-    String? waitTime,
     String? address,
     String? phone,
-    List<String>? photos,
-    Map<String, dynamic>? openingHours,
+    String? email,
+    String? website,
+    double? latitude,
+    double? longitude,
+    double? distance,
+    String? waitTime,
+    bool? isOpen,
+    bool? isFavorite,
+    bool? hasDeals,
+    bool? isTrending,
+    bool? isNew,
     List<String>? amenities,
+    Map<String, String>? hours,
     List<String>? specialOffers,
+    MenuHighlights? menuHighlights,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
-    return Restaurant(
+    return RestaurantModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      cuisine: cuisine ?? this.cuisine,
       description: description ?? this.description,
-      imageUrl: imageUrl ?? this.imageUrl,
+      cuisine: cuisine ?? this.cuisine,
+      imageUrls: imageUrls ?? this.imageUrls,
       rating: rating ?? this.rating,
       reviewCount: reviewCount ?? this.reviewCount,
-      distance: distance ?? this.distance,
       priceRange: priceRange ?? this.priceRange,
-      isOpen: isOpen ?? this.isOpen,
-      isTrending: isTrending ?? this.isTrending,
-      isFavorite: isFavorite ?? this.isFavorite,
-      hasDeals: hasDeals ?? this.hasDeals,
-      waitTime: waitTime ?? this.waitTime,
       address: address ?? this.address,
       phone: phone ?? this.phone,
-      photos: photos ?? this.photos,
-      openingHours: openingHours ?? this.openingHours,
+      email: email ?? this.email,
+      website: website ?? this.website,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      distance: distance ?? this.distance,
+      waitTime: waitTime ?? this.waitTime,
+      isOpen: isOpen ?? this.isOpen,
+      isFavorite: isFavorite ?? this.isFavorite,
+      hasDeals: hasDeals ?? this.hasDeals,
+      isTrending: isTrending ?? this.isTrending,
+      isNew: isNew ?? this.isNew,
       amenities: amenities ?? this.amenities,
+      hours: hours ?? this.hours,
       specialOffers: specialOffers ?? this.specialOffers,
+      menuHighlights: menuHighlights ?? this.menuHighlights,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  static DateTime _parseDateTime(dynamic data) {
+    if (data == null) return DateTime.now();
+    if (data is String) return DateTime.parse(data);
+    if (data is DateTime) return data;
+    return DateTime.now();
+  }
+
+  // Safe conversion methods to handle various data types from Firestore
+  static double _parseDouble(dynamic data, double defaultValue) {
+    if (data == null) return defaultValue;
+    if (data is double) return data;
+    if (data is int) return data.toDouble();
+    if (data is String) {
+      final parsed = double.tryParse(data);
+      return parsed ?? defaultValue;
+    }
+    return defaultValue;
+  }
+
+  static double? _parseDoubleNullable(dynamic data) {
+    if (data == null) return null;
+    if (data is double) return data;
+    if (data is int) return data.toDouble();
+    if (data is String) {
+      return double.tryParse(data);
+    }
+    return null;
+  }
+}
+
+class MenuHighlightsModel extends MenuHighlights {
+  const MenuHighlightsModel({
+    required super.signatureDishes,
+    required super.popularItems,
+  });
+
+  factory MenuHighlightsModel.fromMap(Map<String, dynamic> data) {
+    return MenuHighlightsModel(
+      signatureDishes: List<String>.from(data['signatureDishes'] ?? []),
+      popularItems: List<String>.from(data['popularItems'] ?? []),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {'signatureDishes': signatureDishes, 'popularItems': popularItems};
+  }
+
+  @override
+  MenuHighlightsModel copyWith({
+    List<String>? signatureDishes,
+    List<String>? popularItems,
+  }) {
+    return MenuHighlightsModel(
+      signatureDishes: signatureDishes ?? this.signatureDishes,
+      popularItems: popularItems ?? this.popularItems,
     );
   }
 }
